@@ -1,0 +1,834 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#09090b">
+  <meta name="description" content="A calmer way to build daily habits and stay hydrated.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Daywell">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <title>Daywell — daily, in balance</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #f4f4f5;
+      --muted: #898992;
+      --line: rgba(255,255,255,.075);
+      --panel: rgba(20,20,24,.76);
+      --cyan: #31d9ee;
+      --lime: #b6f36b;
+      --violet: #a78bfa;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 9% 12%, rgba(34,211,238,.09), transparent 30rem),
+        radial-gradient(ellipse at 92% 38%, rgba(139,92,246,.08), transparent 30rem),
+        #09090b;
+      font-family: "DM Sans", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input { font: inherit; }
+    button { -webkit-tap-highlight-color: transparent; }
+    .display { font-family: "Space Grotesk", sans-serif; }
+    .shell { width: min(1120px, calc(100% - 44px)); margin: 0 auto; padding: 34px 0 52px; }
+    .topbar { display:flex; align-items:center; justify-content:space-between; margin-bottom:44px; }
+    .brand { display:flex; align-items:center; gap:11px; font:700 19px "Space Grotesk",sans-serif; letter-spacing:-.7px; }
+    .brand-mark { display:grid; place-items:center; width:34px; height:34px; border-radius:12px; color:#081013; background:linear-gradient(145deg,#8af2ff,#20cde2); box-shadow:0 0 28px rgba(34,211,238,.22); }
+    .brand-mark svg { width:19px; height:19px; }
+    .date-chip { display:flex; align-items:center; gap:9px; color:#b5b5bc; font-size:12px; font-weight:600; padding:9px 13px; border:1px solid var(--line); background:rgba(255,255,255,.025); border-radius:999px; }
+    .date-dot { width:7px; height:7px; background:var(--lime); border-radius:50%; box-shadow:0 0 10px rgba(182,243,107,.8); }
+    .top-actions { display:flex; align-items:center; gap:9px; }
+    .install-btn { display:flex; align-items:center; gap:7px; min-height:36px; padding:8px 12px; border:1px solid rgba(49,217,238,.22); border-radius:12px; color:#b9f5fc; background:rgba(49,217,238,.075); font-size:11px; font-weight:700; cursor:pointer; transition:all .18s; }
+    .install-btn:hover { border-color:rgba(49,217,238,.45); background:rgba(49,217,238,.13); transform:translateY(-1px); }
+    .install-btn svg { width:14px; height:14px; }
+    .intro { margin-bottom:26px; display:flex; align-items:flex-end; justify-content:space-between; gap:20px; }
+    .eyebrow { color:#92929b; font-size:11px; font-weight:700; letter-spacing:1.55px; text-transform:uppercase; }
+    h1 { margin:8px 0 0; font:600 clamp(28px,4vw,40px)/1.08 "Space Grotesk",sans-serif; letter-spacing:-1.9px; }
+    .intro p { color:var(--muted); font-size:13px; margin:9px 0 0; }
+    .reset-note { color:#74747d; font-size:11px; padding-bottom:4px; white-space:nowrap; }
+    .grid { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:15px; }
+    .card { position:relative; overflow:hidden; border:1px solid var(--line); border-radius:21px; background:linear-gradient(145deg,rgba(25,25,30,.88),rgba(17,17,20,.78)); box-shadow:0 18px 55px rgba(0,0,0,.13); backdrop-filter:blur(16px); }
+    .water-card { grid-column:span 5; min-height:438px; padding:23px 24px 21px; }
+    .habits-card { grid-column:span 7; min-height:438px; padding:23px 23px 19px; }
+    .week-card { grid-column:span 7; min-height:208px; padding:21px 23px; }
+    .streak-card { grid-column:span 5; min-height:208px; padding:21px 23px; }
+    .card-head { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+    .card-title { display:flex; align-items:center; gap:9px; font-size:13px; font-weight:700; letter-spacing:-.1px; }
+    .title-icon { width:29px; height:29px; display:grid; place-items:center; border-radius:10px; background:rgba(49,217,238,.1); color:var(--cyan); }
+    .title-icon svg { width:16px; height:16px; }
+    .tiny-label { color:#85858e; font-size:10px; font-weight:600; letter-spacing:.45px; }
+    .water-content { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-top:23px; }
+    .water-copy { min-width:0; }
+    .water-number { font:600 clamp(36px,5vw,53px)/1 "Space Grotesk",sans-serif; letter-spacing:-2.7px; }
+    .water-number span { font-size:17px; color:#9c9ca5; font-weight:500; letter-spacing:-.5px; }
+    .water-caption { color:#8d8d96; font-size:12px; margin-top:8px; }
+    .goal-editor { display:flex; align-items:center; gap:5px; margin-top:19px; color:#888891; font-size:11px; }
+    .goal-editor input { width:50px; padding:4px 3px; border:0; border-bottom:1px solid rgba(255,255,255,.18); border-radius:0; outline:0; color:#dedee3; background:transparent; font-size:11px; text-align:center; }
+    .goal-editor input:focus { border-color:var(--cyan); }
+    .water-vessel { --water-level:0%; position:relative; flex:0 0 111px; width:111px; height:174px; margin-right:12px; border:1px solid rgba(255,255,255,.15); border-radius:28px 28px 32px 32px; overflow:hidden; background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.015)); box-shadow:inset 0 0 25px rgba(255,255,255,.025),0 0 35px rgba(49,217,238,.07); }
+    .water-vessel:before { content:""; position:absolute; z-index:2; top:0; left:19px; width:1px; height:100%; background:linear-gradient(transparent,rgba(255,255,255,.16),transparent); }
+    .water-fill { position:absolute; bottom:0; left:0; right:0; height:var(--water-level); min-height:0; background:linear-gradient(180deg,rgba(49,217,238,.76),rgba(14,129,196,.91)); transition:height .85s cubic-bezier(.2,.8,.2,1); box-shadow:0 -4px 25px rgba(49,217,238,.2); }
+    .water-fill:before,.water-fill:after { content:""; position:absolute; left:-50%; top:-9px; width:200%; height:20px; border-radius:43%; background:rgba(120,242,255,.7); animation:wave 5s linear infinite; }
+    .water-fill:after { top:-6px; left:-45%; height:18px; background:rgba(71,207,239,.58); animation-duration:7s; animation-direction:reverse; }
+    @keyframes wave { to { transform:translateX(50%) rotate(360deg); } }
+    .vessel-mark { position:absolute; z-index:3; right:12px; bottom:15px; color:rgba(255,255,255,.42); font:600 9px "Space Grotesk",sans-serif; letter-spacing:1px; }
+    .water-actions { margin-top:23px; }
+    .quick-row { display:flex; gap:8px; }
+    .quick-btn { flex:1; min-height:38px; border:1px solid rgba(49,217,238,.17); border-radius:12px; color:#b9f5fc; background:rgba(49,217,238,.065); font-size:11px; font-weight:700; cursor:pointer; transition:transform .18s ease,background .18s ease,border-color .18s ease; }
+    .quick-btn:hover { transform:translateY(-2px); background:rgba(49,217,238,.13); border-color:rgba(49,217,238,.35); }
+    .quick-btn:active { transform:scale(.94); }
+    .water-footer { display:flex; align-items:center; justify-content:space-between; margin-top:15px; color:#85858e; font-size:10px; }
+    .water-footer strong { color:#d5d5da; font-weight:600; }
+    .water-footer button { padding:3px 0; border:0; color:#a0a0a9; background:none; cursor:pointer; }
+    .water-footer button:hover { color:white; }
+    .habit-head { margin-bottom:15px; }
+    .habit-title-icon { background:rgba(182,243,107,.1); color:var(--lime); }
+    .habit-progress { margin:16px 0 18px; padding:12px 13px; border-radius:14px; background:rgba(255,255,255,.027); border:1px solid rgba(255,255,255,.045); }
+    .progress-info { display:flex; align-items:center; justify-content:space-between; margin-bottom:9px; color:#a0a0a8; font-size:10px; }
+    .progress-info strong { color:#e4e4e8; font:600 11px "Space Grotesk",sans-serif; }
+    .progress-track { height:5px; border-radius:99px; overflow:hidden; background:rgba(255,255,255,.08); }
+    .progress-fill { width:0; height:100%; border-radius:inherit; background:linear-gradient(90deg,#a3e635,#69e6af); transition:width .6s cubic-bezier(.2,.8,.2,1); box-shadow:0 0 13px rgba(163,230,53,.28); }
+    .habit-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+    .habit-row { display:flex; min-width:0; gap:5px; }
+    .habit-row .habit { flex:1; min-width:0; }
+    .habit-delete { flex:0 0 29px; width:29px; align-self:stretch; display:grid; place-items:center; padding:0; border:1px solid transparent; border-radius:10px; color:#777780; background:transparent; opacity:.5; cursor:pointer; transition:all .18s; }
+    .habit-delete:hover,.habit-delete:focus-visible { color:#fb7185; border-color:rgba(251,113,133,.18); background:rgba(251,113,133,.07); opacity:1; outline:none; }
+    .habit-delete svg { width:13px; height:13px; }
+    .habit { position:relative; display:flex; align-items:center; gap:10px; min-height:61px; padding:10px 11px; border:1px solid rgba(255,255,255,.065); border-radius:14px; background:rgba(255,255,255,.025); cursor:pointer; text-align:left; transition:transform .2s ease,border-color .2s ease,background .2s ease; animation:appear .35s both; }
+    .habit:hover { transform:translateY(-2px); border-color:rgba(255,255,255,.15); background:rgba(255,255,255,.045); }
+    .habit:active { transform:scale(.975); }
+    .habit.done { border-color:rgba(163,230,53,.24); background:rgba(163,230,53,.055); }
+    @keyframes appear { from { opacity:0; transform:translateY(7px); } to { opacity:1; transform:translateY(0); } }
+    .habit-emoji { flex:0 0 34px; width:34px; height:34px; display:grid; place-items:center; border-radius:11px; background:rgba(255,255,255,.055); font-size:17px; }
+    .habit-text { min-width:0; flex:1; }
+    .habit-name { display:block; overflow:hidden; color:#e5e5e9; font-size:11px; font-weight:600; text-overflow:ellipsis; white-space:nowrap; transition:color .25s; }
+    .habit.done .habit-name { color:#929b87; text-decoration:line-through; text-decoration-color:rgba(182,243,107,.78); text-decoration-thickness:1px; }
+    .habit-meta { display:block; margin-top:4px; color:#808089; font-size:9px; }
+    .habit-check { flex:0 0 17px; width:17px; height:17px; display:grid; place-items:center; border:1px solid rgba(255,255,255,.2); border-radius:6px; color:#101308; font-size:11px; transition:all .22s; }
+    .habit.done .habit-check { border-color:var(--lime); background:var(--lime); transform:scale(1.05); }
+    .habit-add { display:flex; align-items:center; gap:6px; padding:7px 10px; border:1px solid rgba(255,255,255,.08); border-radius:10px; color:#b2b2ba; background:rgba(255,255,255,.03); font-size:10px; font-weight:600; cursor:pointer; transition:all .18s; }
+    .habit-add:hover { color:white; border-color:rgba(255,255,255,.2); background:rgba(255,255,255,.07); }
+    .habit-add svg { width:13px; height:13px; }
+    .empty-habits { grid-column:1/-1; padding:27px 12px; color:#878790; font-size:12px; text-align:center; }
+    .week-title-icon { color:var(--violet); background:rgba(167,139,250,.1); }
+    .week-content { display:flex; align-items:flex-end; justify-content:space-between; gap:13px; margin-top:24px; }
+    .week-summary { align-self:center; min-width:115px; }
+    .week-number { font:600 31px/1 "Space Grotesk",sans-serif; letter-spacing:-1.5px; }
+    .week-number span { color:#8e8e97; font:500 12px "DM Sans",sans-serif; letter-spacing:0; }
+    .week-caption { margin-top:7px; color:#8d8d96; font-size:10px; }
+    .week-bars { display:flex; align-items:flex-end; justify-content:space-between; gap:clamp(7px,2vw,17px); flex:1; max-width:370px; height:91px; }
+    .day-column { display:flex; flex:1; height:100%; min-width:20px; flex-direction:column; align-items:center; justify-content:flex-end; gap:7px; }
+    .day-bar-wrap { display:flex; align-items:flex-end; width:100%; max-width:26px; height:67px; border-radius:8px; background:rgba(255,255,255,.045); overflow:hidden; }
+    .day-bar { width:100%; height:0; min-height:2px; border-radius:8px; background:linear-gradient(180deg,#c1a8ff,#805cf5); box-shadow:0 0 13px rgba(139,92,246,.2); transition:height .65s cubic-bezier(.2,.8,.2,1); }
+    .day-label { color:#777780; font-size:9px; }
+    .day-column.today .day-label { color:#c9b8ff; }
+    .day-column.today .day-bar-wrap { outline:1px solid rgba(167,139,250,.35); }
+    .streak-card { background:radial-gradient(ellipse at 90% 15%,rgba(249,115,22,.12),transparent 53%),linear-gradient(145deg,rgba(25,25,30,.88),rgba(17,17,20,.78)); }
+    .streak-layout { display:flex; align-items:center; gap:18px; margin-top:22px; }
+    .flame-orb { position:relative; flex:0 0 73px; width:73px; height:73px; display:grid; place-items:center; border:1px solid rgba(251,146,60,.19); border-radius:23px; background:rgba(249,115,22,.075); box-shadow:inset 0 0 24px rgba(249,115,22,.06); font-size:32px; animation:glow 3s ease-in-out infinite; }
+    @keyframes glow { 50% { box-shadow:inset 0 0 30px rgba(249,115,22,.12),0 0 23px rgba(249,115,22,.1); } }
+    .streak-number { font:600 42px/1 "Space Grotesk",sans-serif; letter-spacing:-2px; }
+    .streak-label { margin-top:5px; color:#9a9aa2; font-size:11px; }
+    .streak-hint { margin-top:14px; color:#76767f; font-size:10px; }
+    .info-area { margin-top:42px; scroll-margin-top:24px; }
+    .info-nav { display:flex; justify-content:center; gap:5px; width:fit-content; max-width:100%; margin:0 auto 15px; padding:5px; border:1px solid var(--line); border-radius:13px; background:rgba(255,255,255,.025); }
+    .info-nav a { padding:8px 12px; border-radius:9px; color:#a0a0a9; font-size:10px; font-weight:600; text-decoration:none; transition:color .18s,background .18s; }
+    .info-nav a:hover { color:#f4f4f5; background:rgba(255,255,255,.07); }
+    .info-grid { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); align-items:start; gap:15px; }
+    .info-card { min-width:0; padding:23px; }
+    .info-card h2 { margin:0 0 11px; color:#f4f4f5; font:600 17px "Space Grotesk",sans-serif; letter-spacing:-.4px; }
+    .info-card h3 { margin:0 0 5px; color:#e4e4e8; font-size:11px; font-weight:700; }
+    .info-card p,.info-card li { color:#a2a2ab; font-size:11px; line-height:1.75; }
+    .info-card p { margin:0 0 10px; }
+    .info-card p:last-child { margin-bottom:0; }
+    .info-card ul { margin:8px 0 0; padding-left:18px; }
+    .info-card strong { color:#dedee3; font-weight:600; }
+    .info-card a { color:#67e8f9; text-decoration:underline; text-underline-offset:3px; }
+    .info-about,.info-contact { grid-column:span 6; }
+    .info-privacy { grid-column:span 12; }
+    .info-policy-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px 28px; }
+    .info-policy-grid > p { grid-column:1/-1; max-width:90ch; }
+    .site-footer { margin-top:24px; }
+    .footer-guide { padding:clamp(20px,4vw,34px); }
+    .footer-guide-kicker { color:var(--cyan); font-size:10px; font-weight:700; letter-spacing:1.35px; text-transform:uppercase; }
+    .footer-guide h2 { margin:8px 0 10px; color:#f4f4f5; font:600 clamp(21px,3vw,28px)/1.2 "Space Grotesk",sans-serif; letter-spacing:-.8px; }
+    .footer-guide p { color:#a2a2ab; font-size:11px; line-height:1.8; }
+    .footer-guide-intro { max-width:78ch; margin:0; }
+    .footer-guide-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-top:22px; }
+    .guide-panel { padding:18px; border:1px solid rgba(255,255,255,.065); border-radius:15px; background:rgba(7,7,10,.48); }
+    .guide-panel h3 { margin:0 0 9px; font:600 15px "Space Grotesk",sans-serif; }
+    .guide-panel-hydration h3 { color:var(--cyan); }
+    .guide-panel-habits h3 { color:var(--lime); }
+    .guide-panel p { margin:0 0 10px; }
+    .guide-panel ul { margin:0; padding-left:18px; color:#c4c4ca; font-size:11px; line-height:1.8; }
+    .guide-panel li { padding-left:2px; margin:4px 0; }
+    .guide-panel strong,.footer-guide-tip strong { color:#eeeeef; font-weight:600; }
+    .footer-guide-tip { margin:18px 0 0; padding-top:16px; border-top:1px solid var(--line); }
+    .footer-guide-note { margin:8px 0 0; color:#777780 !important; font-size:10px !important; }
+    .info-footer { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:20px; padding:14px 2px; border-top:1px solid var(--line); color:#72727b; font-size:10px; }
+    .info-footer a { color:#898992; text-decoration:none; }
+    .info-footer a:hover { color:#dddde2; }
+    .toast { position:fixed; z-index:20; left:50%; bottom:26px; transform:translate(-50%,18px); padding:11px 16px; border:1px solid rgba(255,255,255,.12); border-radius:999px; color:#e9e9ed; background:rgba(29,29,34,.93); box-shadow:0 10px 30px rgba(0,0,0,.3); font-size:12px; opacity:0; pointer-events:none; transition:opacity .25s,transform .25s; white-space:nowrap; }
+    .toast.show { transform:translate(-50%,0); opacity:1; }
+    .confetti-layer { position:fixed; z-index:30; inset:0; overflow:hidden; pointer-events:none; }
+    .confetti { position:absolute; top:-15px; width:7px; height:11px; border-radius:2px; animation:fall 1.8s cubic-bezier(.15,.55,.5,1) forwards; }
+    @keyframes fall { to { transform:translate3d(var(--drift),105vh,0) rotate(760deg); opacity:.15; } }
+    .modal-backdrop { position:fixed; z-index:40; inset:0; display:none; place-items:center; padding:20px; background:rgba(0,0,0,.63); backdrop-filter:blur(8px); }
+    .modal-backdrop.open { display:grid; animation:fade-in .18s ease; }
+    @keyframes fade-in { from { opacity:0; } to { opacity:1; } }
+    .modal { width:min(390px,100%); padding:22px; border:1px solid rgba(255,255,255,.1); border-radius:20px; background:#17171b; box-shadow:0 24px 70px rgba(0,0,0,.45); }
+    .modal h2 { margin:0; font:600 19px "Space Grotesk",sans-serif; letter-spacing:-.5px; }
+    .modal p { margin:6px 0 18px; color:#92929b; font-size:12px; }
+    .field-label { display:block; margin:12px 0 7px; color:#aaaab2; font-size:10px; font-weight:700; letter-spacing:.55px; text-transform:uppercase; }
+    .modal input { width:100%; padding:11px 12px; border:1px solid rgba(255,255,255,.1); border-radius:11px; outline:0; color:#f4f4f5; background:rgba(255,255,255,.04); font-size:13px; }
+    .modal input:focus { border-color:rgba(49,217,238,.55); box-shadow:0 0 0 3px rgba(49,217,238,.08); }
+    .modal-actions { display:flex; justify-content:flex-end; gap:8px; margin-top:20px; }
+    .modal-actions button { padding:9px 14px; border:1px solid rgba(255,255,255,.1); border-radius:10px; color:#b5b5bd; background:transparent; font-size:11px; font-weight:600; cursor:pointer; }
+    .modal-actions .save-btn { color:#061014; border-color:#69e5f3; background:#69e5f3; }
+    .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+    @media (max-width:760px) {
+      .shell { width:min(620px,calc(100% - 30px)); padding-top:22px; }
+      .topbar { margin-bottom:34px; }
+      .water-card,.habits-card,.week-card,.streak-card { grid-column:span 12; }
+      .info-about,.info-contact,.info-privacy { grid-column:span 12; }
+      .info-policy-grid { grid-template-columns:1fr; gap:12px; }
+      .info-policy-grid > p { grid-column:auto; }
+      .footer-guide-grid { grid-template-columns:1fr; }
+      .water-card { min-height:0; }
+      .habits-card { min-height:0; }
+      .week-card,.streak-card { min-height:190px; }
+      .water-content { justify-content:space-around; }
+      .water-number { font-size:50px; }
+      .water-vessel { height:165px; }
+      .intro { align-items:flex-start; flex-direction:column; gap:9px; }
+      .reset-note { padding:0; }
+    }
+    @media (max-width:420px) {
+      .shell { width:calc(100% - 22px); }
+      .grid { gap:11px; }
+      .card { border-radius:18px; }
+      .water-card,.habits-card,.week-card,.streak-card { padding:18px 16px; }
+      .habit-list { gap:7px; }
+      .habit { gap:7px; padding:9px 8px; }
+      .habit-emoji { flex-basis:30px; width:30px; height:30px; font-size:15px; }
+      .habit-name { font-size:10px; }
+      .week-content { align-items:center; }
+      .week-summary { min-width:92px; }
+      .week-bars { gap:6px; }
+      .date-chip { font-size:10px; padding:8px 10px; }
+      .install-btn { min-height:34px; padding:7px 9px; font-size:10px; }
+      .top-actions { gap:6px; }
+      .info-card { padding:18px 16px; }
+      .info-nav a { padding:8px 9px; font-size:9px; }
+      .info-footer { align-items:flex-start; flex-direction:column; }
+    }
+    @media (prefers-reduced-motion:reduce) {
+      *,*::before,*::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell" id="top">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 3.5c-2.7 3.4-6.3 7.1-6.3 11a6.3 6.3 0 0 0 12.6 0c0-3.9-3.6-7.6-6.3-11Z" fill="currentColor"/><path d="M9 15.3c.2 1.4 1.1 2.2 2.5 2.5" stroke="#1b9eae" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </span>
+        daywell
+      </div>
+      <div class="top-actions">
+        <div class="date-chip"><span class="date-dot"></span><span id="today-label"></span></div>
+        <button class="install-btn" id="install-app" type="button" aria-label="Add Daywell to your home screen">
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 3v9m0 0 3.2-3.2M10 12 6.8 8.8M4 13.5v2A1.5 1.5 0 0 0 5.5 17h9a1.5 1.5 0 0 0 1.5-1.5v-2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Add to home</span>
+        </button>
+      </div>
+    </header>
+
+    <section class="intro">
+      <div>
+        <div class="eyebrow">A little better, every day</div>
+        <h1 class="display">Your day, in balance.</h1>
+        <p>Small rituals. Real momentum. Keep showing up for you.</p>
+      </div>
+      <div class="reset-note">Your progress saves automatically ✦</div>
+    </section>
+
+    <section class="grid" aria-label="Daily tracker">
+      <article class="card water-card">
+        <div class="card-head">
+          <div class="card-title"><span class="title-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3C9.2 6.7 5.7 10.1 5.7 14a6.3 6.3 0 0 0 12.6 0C18.3 10.1 14.8 6.7 12 3Z" stroke="currentColor" stroke-width="1.7"/><path d="M9 14.5c.2 1.4 1.1 2.2 2.5 2.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>Hydration</div>
+          <span class="tiny-label">DAILY GOAL</span>
+        </div>
+        <div class="water-content">
+          <div class="water-copy">
+            <div class="water-number display"><span id="water-amount">0</span><span> ml</span></div>
+            <div class="water-caption">of <span id="goal-caption">3,000</span> ml today</div>
+            <label class="goal-editor">Goal <input id="goal-input" type="number" min="250" max="10000" step="250" value="3000" aria-label="Daily water goal in milliliters"> ml</label>
+          </div>
+          <div class="water-vessel" id="water-vessel" role="img" aria-label="Water intake progress">
+            <div class="water-fill" id="water-fill"></div>
+            <span class="vessel-mark">DAYWELL</span>
+          </div>
+        </div>
+        <div class="water-actions">
+          <div class="quick-row" aria-label="Add water">
+            <button class="quick-btn" data-add-water="250">+250 ml</button>
+            <button class="quick-btn" data-add-water="500">+500 ml</button>
+            <button class="quick-btn" data-add-water="750">+750 ml</button>
+          </div>
+          <div class="water-footer"><span><strong id="water-percent">0%</strong> of your goal</span><button id="undo-water" type="button">− Remove 250 ml</button></div>
+        </div>
+      </article>
+
+      <article class="card habits-card">
+        <div class="card-head habit-head">
+          <div class="card-title"><span class="title-icon habit-title-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="m5 12.5 4.3 4.3L19 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 3.5a8.5 8.5 0 1 0 8.5 8.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>Daily habits</div>
+          <button class="habit-add" id="open-add-habit" type="button"><svg viewBox="0 0 20 20" fill="none"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>Add habit</button>
+        </div>
+        <div class="habit-progress">
+          <div class="progress-info"><span>Your daily rhythm</span><strong id="habit-count">0 / 0 done</strong></div>
+          <div class="progress-track" role="progressbar" aria-label="Habit completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="habit-progress"><div class="progress-fill" id="habit-progress-fill"></div></div>
+        </div>
+        <div class="habit-list" id="habit-list" aria-live="polite"></div>
+      </article>
+
+      <article class="card week-card">
+        <div class="card-head">
+          <div class="card-title"><span class="title-icon week-title-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 19V9m5 10V5m5 14v-7m5 7V3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>This week</div>
+          <span class="tiny-label">HABIT CHECK-INS</span>
+        </div>
+        <div class="week-content">
+          <div class="week-summary"><div class="week-number display"><span id="week-average">0</span><span>%</span></div><div class="week-caption">weekly average</div></div>
+          <div class="week-bars" id="week-bars" aria-label="Habit completion over the last seven days"></div>
+        </div>
+      </article>
+
+      <article class="card streak-card">
+        <div class="card-head">
+          <div class="card-title"><span class="title-icon" style="color:#fb923c;background:rgba(249,115,22,.1)" aria-hidden="true">✦</span>Your streak</div>
+          <span class="tiny-label">KEEP IT GOING</span>
+        </div>
+        <div class="streak-layout">
+          <div class="flame-orb" aria-hidden="true">🔥</div>
+          <div><div class="streak-number display" id="streak-count">0</div><div class="streak-label">day streak</div></div>
+        </div>
+        <div class="streak-hint" id="streak-hint">Complete all your habits to start a streak.</div>
+      </article>
+    </section>
+
+    <section class="info-area" aria-label="More about Daywell">
+      <nav class="info-nav" aria-label="Information">
+        <a href="#about-us">About</a>
+        <a href="#privacy-policy">Privacy</a>
+        <a href="#contact-us">Contact</a>
+        <a href="#wellness-guide">Guide</a>
+      </nav>
+      <div class="info-grid">
+        <article class="card info-card info-about" id="about-us">
+          <h2>About Us</h2>
+          <p>Welcome to <strong>Daywell</strong> — your simple, fast, and distraction-free daily companion for building better habits and staying hydrated.</p>
+          <p>In today's busy digital life, tracking basic daily goals like drinking enough water or completing study and fitness routines shouldn't require complicated sign-ups or heavy mobile apps. We built this web tool with a clean, modern interface so anyone can open it in seconds, log their progress, and maintain daily streaks effortlessly.</p>
+          <h3>Why Use Our Tracker?</h3>
+          <ul>
+            <li><strong>100% Free &amp; Instant:</strong> No account creation, passwords, or subscriptions required.</li>
+            <li><strong>Privacy-First:</strong> Your daily habits and water intake logs stay directly on your own device.</li>
+            <li><strong>Visual Motivation:</strong> Interactive progress tracking and daily streaks help you stay consistent every day.</li>
+          </ul>
+        </article>
+
+        <article class="card info-card info-contact" id="contact-us">
+          <h2>Contact Us</h2>
+          <p>Have a question, feedback, bug report, or feature suggestion for <strong>Daywell</strong>? We would love to hear from you!</p>
+          <p><strong>Email Support:</strong> <a href="mailto:pintuvishwakarma891@gmail.com">pintuvishwakarma891@gmail.com</a></p>
+          <p><strong>Response Time:</strong> We typically reply within 24–48 hours.</p>
+          <p>If you are reaching out regarding privacy inquiries or advertisement partnerships, please mention the subject clearly in your email.</p>
+        </article>
+
+        <article class="card info-card info-privacy" id="privacy-policy">
+          <h2>Privacy Policy</h2>
+          <p class="tiny-label">LAST UPDATED: DECEMBER 2026</p>
+          <div class="info-policy-grid">
+            <p>At <strong>Daywell</strong> (accessible from <a href="https://daywell.com" target="_blank" rel="noopener noreferrer">daywell.com</a>), the privacy of our visitors is our top priority. This Privacy Policy document outlines the types of information that are collected and recorded by our website and how we use it.</p>
+            <div>
+              <h3>1. Local Storage &amp; Personal Data</h3>
+              <p>We do not require user registration, and we do not collect, store, or transmit your personal habit logs or water intake data to any external server. All tracking data you enter is saved locally inside your web browser using <code>localStorage</code>. You can clear this data anytime by clearing your browser cache.</p>
+            </div>
+            <div>
+              <h3>2. Cookies and Web Beacons</h3>
+              <p>Like standard websites, we may use cookies to improve user experience and remember basic interface preferences.</p>
+            </div>
+            <div>
+              <h3>3. Third-Party Advertising (Google AdSense &amp; Ad Partners)</h3>
+              <p>We use third-party advertising companies, such as Google AdSense, to serve ads when you visit our website. Google, as a third-party vendor, uses cookies (including the DART cookie) to serve ads to users based on their visit to our website and other sites on the Internet. Users may opt out of personalized advertising by visiting <a href="https://adssettings.google.com/" target="_blank" rel="noopener noreferrer">Google Ads Settings</a>.</p>
+            </div>
+            <div>
+              <h3>4. Consent</h3>
+              <p>By using our website, you hereby consent to our Privacy Policy and agree to its terms.</p>
+            </div>
+          </div>
+        </article>
+      </div>
+      <footer class="site-footer">
+        <section class="card footer-guide" id="wellness-guide" aria-labelledby="wellness-guide-title">
+          <div class="footer-guide-header">
+            <span class="footer-guide-kicker">Wellness &amp; Productivity Guide</span>
+            <h2 id="wellness-guide-title">Why Daily Hydration &amp; Habit Tracking Matters</h2>
+            <p class="footer-guide-intro">Building a productive lifestyle doesn't require massive overnight changes—it starts with small, consistent actions every single day. Combining proper hydration with simple habit tracking can support a routine that benefits your mental focus and physical energy.</p>
+          </div>
+          <div class="footer-guide-grid">
+            <article class="guide-panel guide-panel-hydration">
+              <h3>💧 The Power of Staying Hydrated</h3>
+              <p>Even mild dehydration (as little as 1–2% fluid loss) can lead to fatigue, headaches, and reduced concentration while studying or working. Logging your daily water intake helps you:</p>
+              <ul>
+                <li><strong>Sharpen Focus &amp; Memory:</strong> Proper hydration supports normal brain function and may help reduce brain fog associated with dehydration.</li>
+                <li><strong>Boost Natural Energy:</strong> Water supports healthy circulation and nutrient transport without relying on excess caffeine.</li>
+                <li><strong>Support Skin &amp; Digestion:</strong> Consistent water intake helps keep your body refreshed throughout the day.</li>
+              </ul>
+            </article>
+            <article class="guide-panel guide-panel-habits">
+              <h3>🔥 Why Visual Habit Streaks Work</h3>
+              <p>Tracking progress visually can reinforce positive habits. When you check off a completed task, it creates a visible reminder of your effort and progress:</p>
+              <ul>
+                <li><strong>Builds Accountability:</strong> Seeing an active daily streak can motivate you to keep showing up.</li>
+                <li><strong>Reduces Decision Fatigue:</strong> Clear daily goals let you focus on execution instead of wondering what to do next.</li>
+                <li><strong>Turns Effort into Routine:</strong> Small daily habits can compound into meaningful long-term routines over weeks and months.</li>
+              </ul>
+            </article>
+          </div>
+          <p class="footer-guide-tip"><strong>Pro Tip for Beginners:</strong> Start with a realistic daily water goal (around 2,500ml to 3,000ml depending on your activity level) and pick just 3 to 4 core habits. Consistency always beats intensity.</p>
+          <p class="footer-guide-note">Hydration needs vary with activity, climate, and health. This guide is general information, not medical advice; follow guidance from a qualified health professional.</p>
+        </section>
+        <div class="info-footer">
+          <span>© <span id="footer-year">2026</span> Daywell. Small rituals, real momentum.</span>
+          <a href="#top">Back to top</a>
+        </div>
+      </footer>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="confetti-layer" id="confetti-layer" aria-hidden="true"></div>
+  <div class="modal-backdrop" id="habit-modal" role="presentation">
+    <form class="modal" id="habit-form" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <h2 id="modal-title">Make it a habit</h2>
+      <p>Pick one small thing you want to show up for.</p>
+      <label class="field-label" for="habit-name-input">Habit name</label>
+      <input id="habit-name-input" maxlength="32" placeholder="e.g. Stretch for 10 mins" required>
+      <label class="field-label" for="habit-emoji-input">Emoji</label>
+      <input id="habit-emoji-input" maxlength="4" value="✨" aria-label="Habit emoji">
+      <div class="modal-actions"><button type="button" id="cancel-habit">Cancel</button><button class="save-btn" type="submit">Add habit</button></div>
+    </form>
+  </div>
+  <div class="modal-backdrop" id="install-modal" role="presentation">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="install-modal-title">
+      <h2 id="install-modal-title">Add Daywell to your home screen?</h2>
+      <p id="install-instructions"></p>
+      <div class="modal-actions">
+        <button type="button" id="cancel-install">Not now</button>
+        <button class="save-btn" type="button" id="confirm-install">Continue</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+      var STORAGE_KEY = "daywell-tracker-v1";
+      var defaults = [
+        { id: "read", name: "Read 15 mins", emoji: "📖" },
+        { id: "code", name: "Code for 1 hour", emoji: "💻" },
+        { id: "sugar", name: "No added sugar", emoji: "🍓" },
+        { id: "workout", name: "Move your body", emoji: "🏃" }
+      ];
+      var state = loadState();
+      var todayKey = dateKey(new Date());
+      var today = getToday();
+      var goalWasReached = today.water >= state.goal;
+      var toastTimer;
+
+      function dateKey(date) {
+        return date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0") + "-" + String(date.getDate()).padStart(2, "0");
+      }
+      function shiftDate(key, amount) {
+        var date = new Date(key + "T12:00:00");
+        date.setDate(date.getDate() + amount);
+        return dateKey(date);
+      }
+      function loadState() {
+        try {
+          var saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+          if (saved && Array.isArray(saved.habits) && saved.days && typeof saved.days === "object") {
+            return {
+              goal: validGoal(saved.goal) ? saved.goal : 3000,
+              habits: saved.habits.filter(function (habit) { return habit && typeof habit.id === "string" && typeof habit.name === "string"; }),
+              days: saved.days
+            };
+          }
+        } catch (error) {
+          console.warn("Could not read saved tracker data.", error);
+        }
+        return { goal: 3000, habits: defaults.slice(), days: {} };
+      }
+      function validGoal(value) {
+        return Number.isFinite(Number(value)) && Number(value) >= 250 && Number(value) <= 10000;
+      }
+      function getToday() {
+        if (!state.days[todayKey] || typeof state.days[todayKey] !== "object") {
+          state.days[todayKey] = { water: 0, completed: [], habitIds: state.habits.map(function (habit) { return habit.id; }) };
+        }
+        var day = state.days[todayKey];
+        if (!Array.isArray(day.completed)) day.completed = [];
+        if (!Array.isArray(day.habitIds)) day.habitIds = state.habits.map(function (habit) { return habit.id; });
+        day.water = Number.isFinite(Number(day.water)) ? Math.max(0, Number(day.water)) : 0;
+        state.habits.forEach(function (habit) {
+          if (day.habitIds.indexOf(habit.id) === -1) day.habitIds.push(habit.id);
+        });
+        day.completed = day.completed.filter(function (id) { return day.habitIds.indexOf(id) !== -1; });
+        return day;
+      }
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (error) {
+          console.warn("Could not save tracker data.", error);
+          showToast("Couldn't save progress on this device");
+        }
+      }
+      function completion(day) {
+        if (!day || !Array.isArray(day.habitIds) || !Array.isArray(day.completed) || day.habitIds.length === 0) return 0;
+        var done = day.habitIds.filter(function (id) { return day.completed.indexOf(id) !== -1; }).length;
+        return Math.round(done / day.habitIds.length * 100);
+      }
+      function getStreak() {
+        var streak = 0;
+        var start = completion(state.days[todayKey]) === 100 ? 0 : -1;
+        for (var offset = start; offset >= -370; offset--) {
+          var date = shiftDate(todayKey, offset);
+          if (completion(state.days[date]) !== 100) break;
+          streak++;
+        }
+        return streak;
+      }
+      function render() {
+        var date = new Date();
+        document.getElementById("today-label").textContent = date.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
+        document.getElementById("water-amount").textContent = Math.round(today.water).toLocaleString();
+        document.getElementById("goal-caption").textContent = state.goal.toLocaleString();
+        document.getElementById("goal-input").value = state.goal;
+        var percent = Math.min(100, Math.round(today.water / state.goal * 100));
+        document.getElementById("water-percent").textContent = percent + "%";
+        document.getElementById("water-fill").style.height = percent + "%";
+        document.getElementById("water-vessel").setAttribute("aria-label", "Water intake " + percent + " percent of daily goal");
+
+        var list = document.getElementById("habit-list");
+        list.textContent = "";
+        var activeIds = today.habitIds;
+        var activeHabits = state.habits.filter(function (habit) { return activeIds.indexOf(habit.id) !== -1; });
+        if (activeHabits.length === 0) {
+          var empty = document.createElement("div");
+          empty.className = "empty-habits";
+          empty.textContent = "No habits yet — add one small ritual to get started.";
+          list.appendChild(empty);
+        }
+        activeHabits.forEach(function (habit, index) {
+          var isDone = today.completed.indexOf(habit.id) !== -1;
+          var row = document.createElement("div");
+          row.className = "habit-row";
+          var button = document.createElement("button");
+          button.type = "button";
+          button.className = "habit" + (isDone ? " done" : "");
+          button.setAttribute("aria-pressed", String(isDone));
+          button.setAttribute("aria-label", (isDone ? "Mark incomplete: " : "Complete: ") + habit.name);
+          button.style.animationDelay = (index * 35) + "ms";
+          button.dataset.habitId = habit.id;
+          var emoji = document.createElement("span");
+          emoji.className = "habit-emoji";
+          emoji.setAttribute("aria-hidden", "true");
+          emoji.textContent = habit.emoji || "✨";
+          var text = document.createElement("span");
+          text.className = "habit-text";
+          var name = document.createElement("span");
+          name.className = "habit-name";
+          name.textContent = habit.name;
+          var meta = document.createElement("span");
+          meta.className = "habit-meta";
+          meta.textContent = isDone ? "Done for today" : "Tap to check in";
+          text.appendChild(name);
+          text.appendChild(meta);
+          var check = document.createElement("span");
+          check.className = "habit-check";
+          check.setAttribute("aria-hidden", "true");
+          check.textContent = isDone ? "✓" : "";
+          button.appendChild(emoji);
+          button.appendChild(text);
+          button.appendChild(check);
+          var remove = document.createElement("button");
+          remove.type = "button";
+          remove.className = "habit-delete";
+          remove.dataset.deleteHabit = habit.id;
+          remove.setAttribute("aria-label", "Delete habit: " + habit.name);
+          remove.title = "Delete habit";
+          remove.innerHTML = '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4.5 6h11M8 6V4.5h4V6m2.5 0-.6 9.2a1 1 0 0 1-1 .9H7.1a1 1 0 0 1-1-.9L5.5 6m3 2.5v5m3-5v5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+          row.appendChild(button);
+          row.appendChild(remove);
+          list.appendChild(row);
+        });
+        var doneCount = activeHabits.filter(function (habit) { return today.completed.indexOf(habit.id) !== -1; }).length;
+        var habitPercent = activeHabits.length ? Math.round(doneCount / activeHabits.length * 100) : 0;
+        document.getElementById("habit-count").textContent = doneCount + " / " + activeHabits.length + " done";
+        document.getElementById("habit-progress-fill").style.width = habitPercent + "%";
+        document.getElementById("habit-progress").setAttribute("aria-valuenow", habitPercent);
+
+        renderWeek();
+        var streak = getStreak();
+        document.getElementById("streak-count").textContent = streak;
+        document.getElementById("streak-hint").textContent = streak > 0
+          ? "All habits complete. You're building something good."
+          : "Complete all your habits to start a streak.";
+        saveState();
+      }
+      function renderWeek() {
+        var bars = document.getElementById("week-bars");
+        bars.textContent = "";
+        var total = 0;
+        var count = 0;
+        for (var i = 6; i >= 0; i--) {
+          var key = shiftDate(todayKey, -i);
+          var value = completion(state.days[key]);
+          total += value;
+          count++;
+          var dayDate = new Date(key + "T12:00:00");
+          var col = document.createElement("div");
+          col.className = "day-column" + (i === 0 ? " today" : "");
+          var wrap = document.createElement("div");
+          wrap.className = "day-bar-wrap";
+          var fill = document.createElement("div");
+          fill.className = "day-bar";
+          fill.style.height = value + "%";
+          wrap.appendChild(fill);
+          var label = document.createElement("span");
+          label.className = "day-label";
+          label.textContent = dayDate.toLocaleDateString(undefined, { weekday: "short" }).slice(0, 1);
+          col.setAttribute("aria-label", dayDate.toLocaleDateString(undefined, { weekday: "long" }) + ": " + value + "% complete");
+          col.appendChild(wrap);
+          col.appendChild(label);
+          bars.appendChild(col);
+        }
+        document.getElementById("week-average").textContent = Math.round(total / count);
+      }
+      function showToast(message) {
+        var toast = document.getElementById("toast");
+        toast.textContent = message;
+        toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { toast.classList.remove("show"); }, 2200);
+      }
+      function burstConfetti() {
+        var layer = document.getElementById("confetti-layer");
+        var colors = ["#31d9ee", "#a3e635", "#a78bfa", "#fbbf24", "#fb7185"];
+        for (var i = 0; i < 54; i++) {
+          var piece = document.createElement("span");
+          piece.className = "confetti";
+          piece.style.left = (Math.random() * 100) + "%";
+          piece.style.background = colors[i % colors.length];
+          piece.style.animationDelay = (Math.random() * .35) + "s";
+          piece.style.setProperty("--drift", ((Math.random() - .5) * 180) + "px");
+          layer.appendChild(piece);
+          setTimeout(function (node) { node.remove(); }, 2300, piece);
+        }
+      }
+
+      document.querySelectorAll("[data-add-water]").forEach(function (button) {
+        button.addEventListener("click", function () {
+          today.water += Number(button.dataset.addWater);
+          if (!goalWasReached && today.water >= state.goal) {
+            goalWasReached = true;
+            burstConfetti();
+            showToast("Daily hydration goal reached. You're glowing ✨");
+          } else {
+            showToast("+" + button.dataset.addWater + " ml added");
+          }
+          render();
+        });
+      });
+      document.getElementById("undo-water").addEventListener("click", function () {
+        today.water = Math.max(0, today.water - 250);
+        if (today.water < state.goal) goalWasReached = false;
+        render();
+      });
+      document.getElementById("goal-input").addEventListener("change", function (event) {
+        var value = Number(event.target.value);
+        if (!validGoal(value)) {
+          event.target.value = state.goal;
+          showToast("Choose a goal between 250 and 10,000 ml");
+          return;
+        }
+        state.goal = value;
+        goalWasReached = today.water >= state.goal;
+        render();
+        showToast("Daily goal updated");
+      });
+      document.getElementById("habit-list").addEventListener("click", function (event) {
+        var removeButton = event.target.closest("[data-delete-habit]");
+        if (removeButton) {
+          var removeId = removeButton.dataset.deleteHabit;
+          state.habits = state.habits.filter(function (habit) { return habit.id !== removeId; });
+          today.habitIds = today.habitIds.filter(function (id) { return id !== removeId; });
+          today.completed = today.completed.filter(function (id) { return id !== removeId; });
+          render();
+          showToast("Habit removed");
+          return;
+        }
+        var button = event.target.closest("[data-habit-id]");
+        if (!button) return;
+        var id = button.dataset.habitId;
+        var index = today.completed.indexOf(id);
+        if (index === -1) today.completed.push(id);
+        else today.completed.splice(index, 1);
+        render();
+      });
+
+      var modal = document.getElementById("habit-modal");
+      var nameInput = document.getElementById("habit-name-input");
+      function closeModal() { modal.classList.remove("open"); }
+      document.getElementById("open-add-habit").addEventListener("click", function () {
+        modal.classList.add("open");
+        nameInput.focus();
+      });
+      document.getElementById("cancel-habit").addEventListener("click", closeModal);
+      modal.addEventListener("click", function (event) {
+        if (event.target === modal) closeModal();
+      });
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") closeModal();
+      });
+      document.getElementById("habit-form").addEventListener("submit", function (event) {
+        event.preventDefault();
+        var name = nameInput.value.trim();
+        if (!name) return;
+        var emoji = document.getElementById("habit-emoji-input").value.trim() || "✨";
+        var id = "habit-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+        state.habits.push({ id: id, name: name, emoji: emoji });
+        today.habitIds.push(id);
+        render();
+        event.currentTarget.reset();
+        document.getElementById("habit-emoji-input").value = "✨";
+        closeModal();
+        showToast("New habit added. You’ve got this!");
+      });
+
+      document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState !== "visible") return;
+        refreshDayIfNeeded();
+      });
+      function refreshDayIfNeeded() {
+        var currentKey = dateKey(new Date());
+        if (currentKey !== todayKey) {
+          todayKey = currentKey;
+          today = getToday();
+          goalWasReached = today.water >= state.goal;
+          render();
+        }
+      }
+      window.setInterval(refreshDayIfNeeded, 60000);
+      var installPrompt = null;
+      var installButton = document.getElementById("install-app");
+      var installModal = document.getElementById("install-modal");
+      var installTitle = document.getElementById("install-modal-title");
+      var installInstructions = document.getElementById("install-instructions");
+      var confirmInstall = document.getElementById("confirm-install");
+      var cancelInstall = document.getElementById("cancel-install");
+      var isInstalled = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+      if (isInstalled) installButton.hidden = true;
+      window.addEventListener("beforeinstallprompt", function (event) {
+        event.preventDefault();
+        installPrompt = event;
+      });
+      window.addEventListener("appinstalled", function () {
+        installPrompt = null;
+        installButton.hidden = true;
+        showToast("Daywell is on your home screen");
+      });
+      installButton.addEventListener("click", function () {
+        installTitle.textContent = "Add Daywell to your home screen?";
+        installInstructions.textContent = "Keep your habits and hydration just one tap away.";
+        cancelInstall.hidden = false;
+        confirmInstall.textContent = "Continue";
+        installModal.classList.add("open");
+        confirmInstall.focus();
+      });
+      function showInstallInstructions() {
+        var onAppleMobile = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+        var instructions;
+        if (!window.isSecureContext && location.hostname !== "localhost" && location.hostname !== "127.0.0.1") {
+          instructions = "To install Daywell, open this page from a secure HTTPS address (or localhost). Once hosted securely, use your browser’s Share or menu button and choose “Add to Home Screen” or “Install app.”";
+        } else if (onAppleMobile) {
+          instructions = /CriOS/i.test(navigator.userAgent)
+            ? "For iPhone or iPad, open this page in Safari. Tap the Share button, scroll down, then choose “Add to Home Screen.”"
+            : "In Safari, tap the Share button, scroll down, then choose “Add to Home Screen.”";
+        } else if (/Android/i.test(navigator.userAgent)) {
+          instructions = "Open your browser’s menu (⋮) and choose “Install app” or “Add to Home screen.”";
+        } else {
+          instructions = "Use the install icon in your browser’s address bar, or open the browser menu and choose “Install Daywell” or “Create shortcut.”";
+        }
+        installTitle.textContent = "One last step";
+        installInstructions.textContent = instructions;
+        cancelInstall.hidden = true;
+        confirmInstall.textContent = "Got it";
+      }
+      confirmInstall.addEventListener("click", async function () {
+        if (!installPrompt) {
+          if (confirmInstall.textContent === "Got it") {
+            closeInstallModal();
+            return;
+          }
+          showInstallInstructions();
+          return;
+        }
+        var prompt = installPrompt;
+        installPrompt = null;
+        try {
+          var promptResult = prompt.prompt();
+          closeInstallModal();
+          await promptResult;
+          var result = await prompt.userChoice;
+          if (result.outcome === "accepted") showToast("Adding Daywell to your home screen");
+        } catch (error) {
+          console.warn("The install prompt could not be opened.", error);
+          showInstallInstructions();
+          installModal.classList.add("open");
+        }
+      });
+      function closeInstallModal() {
+        installModal.classList.remove("open");
+        installButton.focus();
+      }
+      document.getElementById("cancel-install").addEventListener("click", closeInstallModal);
+      installModal.addEventListener("click", function (event) {
+        if (event.target === installModal) closeInstallModal();
+      });
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") closeInstallModal();
+      });
+      if ("serviceWorker" in navigator && location.protocol !== "file:") {
+        navigator.serviceWorker.register("./sw.js").catch(function (error) {
+          console.warn("The offline app shell could not be registered.", error);
+        });
+      }
+      render();
+    }());
+  </script>
+</body>
+</html>
